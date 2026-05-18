@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Experiencia</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --texto-size: clamp(14px, 1.15vw, 18px);
+      --texto-line: 1.62;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: black;
+      color: white;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .pantalla {
+      position: absolute;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: black;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+    }
+
+    .pantalla.activa {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .fondo-gif,
+    .fondo-video,
+    .fondo-video-cancion,
+    .fondo-video-sonoro {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    .fondo-gif {
+      z-index: 1;
+      opacity: 0.95;
+    }
+
+    .fondo-video-cancion {
+      z-index: 2;
+      opacity: 0.42;
+      mix-blend-mode: screen;
+      filter: contrast(1.08) saturate(0.9);
+    }
+
+    .fondo-video,
+    .fondo-video-sonoro {
+      z-index: 1;
+    }
+
+    .audio-oculto {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .capa-oscura {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.38);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .capa-oscura-suave {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.30);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .boton-regresar {
+      position: absolute;
+      top: 24px;
+      left: 24px;
+      z-index: 100;
+      padding: 10px 18px;
+      border: 1px solid white;
+      background: transparent;
+      color: white;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 14px;
+      cursor: pointer;
+      border-radius: 0;
+    }
+
+    .boton-general,
+    .boton-menu-lateral {
+      padding: 14px 28px;
+      border: 1px solid white;
+      background: transparent;
+      color: white;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 14px;
+      font-weight: 400;
+      cursor: pointer;
+      border-radius: 0;
+    }
+
+    .boton-secundario {
+      padding: 10px 22px;
+      font-size: 13px;
+    }
+
+    .boton-regresar:hover,
+    .boton-general:hover,
+    .boton-menu-lateral:hover {
+      background: white;
+      color: black;
+    }
+
+    .boton-general:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .contenido {
+      position: relative;
+      z-index: 6;
+      width: min(820px, 84vw);
+      height: 100vh;
+      margin: 0 auto;
+      padding: 70px 0;
+      overflow-y: auto;
+      color: white;
+      font-size: var(--texto-size);
+      line-height: var(--texto-line);
+      font-weight: 400;
+      text-align: justify;
+      scrollbar-width: none;
+    }
+
+    .contenido::-webkit-scrollbar {
+      display: none;
+    }
+
+    .contenido p {
+      margin-bottom: 22px;
+      white-space: pre-line;
+    }
+
+    .contenido-menu {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 0;
+    }
+
+    .boton-centro,
+    .boton-final {
+      width: 100%;
+      text-align: center;
+      margin-top: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .boton-final {
+      margin-bottom: 40px;
+    }
+
+    .botones-linea {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #estadoAudio,
+    #estadoAudio3,
+    #estadoPagina5,
+    #estadoEd,
+    #estadoManifiesto {
+      width: 100%;
+      margin-top: 8px;
+      font-size: 14px;
+      color: white;
+      text-align: center;
+      min-height: 20px;
+    }
+
+    .contenido-maquina {
+      width: min(820px, 70vw);
+      margin-left: 20vw;
+    }
+
+    .aviso-cancion {
+      text-align: center;
+      margin-bottom: 34px;
+    }
+
+    .menu-lateral {
+      position: absolute;
+      top: 50%;
+      right: 34px;
+      transform: translateY(-50%);
+      z-index: 8;
+      width: 230px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .menu-lateral-titulo {
+      font-size: 13px;
+      text-align: center;
+      opacity: 0.85;
+      margin-bottom: 4px;
+    }
+
+    .boton-menu-lateral {
+      padding: 12px 16px;
+      font-size: 13px;
+      line-height: 1.35;
+      text-align: center;
+    }
+
+    .contenido-ed {
+      position: relative;
+      z-index: 6;
+      width: min(820px, 86vw);
+      height: 100vh;
+      margin: 0 auto;
+      padding: 70px 0;
+      color: white;
+      font-size: var(--texto-size);
+      line-height: var(--texto-line);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      text-align: center;
+    }
+
+    .gif-decoracion {
+      position: absolute;
+      z-index: 5;
+      pointer-events: none;
+      user-select: none;
+      opacity: 0.94;
+      filter: drop-shadow(0 0 10px rgba(255,255,255,0.15));
+    }
+
+    .flor1 {
+      width: clamp(120px, 17vw, 245px);
+      top: 11%;
+      left: 4%;
+      transform: rotate(-8deg);
+    }
+
+    .flor2 {
+      width: clamp(105px, 14vw, 210px);
+      top: 12%;
+      right: 6%;
+      transform: rotate(7deg);
+    }
+
+    .flor3 {
+      width: clamp(120px, 18vw, 250px);
+      bottom: 5%;
+      left: 10%;
+      transform: rotate(5deg);
+    }
+
+    .gato1 {
+      width: clamp(80px, 10vw, 145px);
+      bottom: 12%;
+      right: 17%;
+      transform: rotate(-6deg);
+    }
+
+    .gato2 {
+      width: clamp(78px, 9vw, 130px);
+      top: 33%;
+      left: 3%;
+      transform: rotate(8deg);
+    }
+
+    .gato3 {
+      width: clamp(95px, 12vw, 170px);
+      top: 27%;
+      right: 4%;
+      transform: rotate(-4deg);
+    }
+
+    .gato4 {
+      width: clamp(120px, 17vw, 230px);
+      bottom: 4%;
+      right: 3%;
+      transform: rotate(4deg);
+    }
+
+    .gato5 {
+      width: clamp(95px, 12vw, 170px);
+      top: 6%;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      opacity: 0.78;
+      z-index: 5;
+    }
+
+    .contenido-final {
+      position: relative;
+      z-index: 10;
+      width: 100vw;
+      height: 100vh;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .texto-final {
+      position: relative;
+      z-index: 20;
+      width: min(640px, 68vw);
+      margin: 0 auto;
+      text-align: center;
+      font-size: var(--texto-size);
+      line-height: 1.78;
+    }
+
+    .texto-final p {
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 900px) {
+      .contenido-maquina {
+        width: 78vw;
+        margin: 0 auto;
+      }
+
+      .menu-lateral {
+        right: 16px;
+        width: 170px;
+        opacity: 0.9;
+      }
+
+      .boton-menu-lateral {
+        font-size: 12px;
+        padding: 10px 12px;
+      }
+    }
+
+    @media (max-width: 700px) {
+      :root {
+        --texto-size: 13px;
+        --texto-line: 1.52;
+      }
+
+      .contenido {
+        width: 88vw;
+        padding: 65px 0;
+        margin: 0 auto;
+      }
+
+      .contenido-final {
+        width: 100vw;
+        height: 100vh;
+        padding: 0;
+      }
+
+      .texto-final {
+        width: min(560px, 76vw);
+        line-height: 1.62;
+      }
+
+      .boton-general {
+        padding: 12px 22px;
+        font-size: 14px;
+      }
+
+      .boton-regresar {
+        top: 16px;
+        left: 16px;
+        font-size: 12px;
+        padding: 8px 14px;
+      }
+
+      .menu-lateral {
+        position: absolute;
+        top: auto;
+        right: 16px;
+        bottom: 22px;
+        transform: none;
+        width: 180px;
+      }
+
+      .gif-decoracion {
+        opacity: 0.7;
+      }
+
+      .flor1 { top: 4%; left: -2%; }
+      .flor2 { top: 8%; right: -4%; }
+      .flor3 { bottom: 3%; left: -5%; }
+      .gato1 { bottom: 14%; right: 12%; }
+      .gato2 { display: none; }
+      .gato3 { top: 20%; right: -4%; }
+      .gato4 { bottom: 2%; right: -5%; }
+      .gato5 {
+        top: 4%;
+        left: 50%;
+        width: clamp(80px, 18vw, 125px);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- PÁGINA 1 -->
+  <section id="pagina1" class="pantalla activa">
+    <img class="fondo-gif" src="./mar1.gif" alt="Fondo de mar" />
+
+    <video id="audioMudanzas" class="fondo-video-cancion" preload="auto" playsinline>
+      <source src="./Karina Galicia - MUDANZAS Lyric Video.mp4" type="video/mp4">
+    </video>
+
+    <div class="capa-oscura"></div>
+
+    <main class="contenido contenido-menu">
+      <p>
+        Holaaa, esta es una página web exclusivamente para ti. Encontrarás diferentes secciones y contenidos, como videos, links, imágenes, entre otros.
+      </p>
+
+      <p>
+        ¡Atención! Para empezar, haz clic en el botón de “Empezar” y se reproducirá una canción. Deja que termine para que te redirija a la otra sección.
+      </p>
+
+      <div class="boton-centro">
+        <button id="empezarBtn" class="boton-general">Dale clic para empezar</button>
+
+        <div class="botones-linea">
+          <button id="repetirMudanzasBtn" class="boton-general boton-secundario">Reproducir nuevamente</button>
+          <button id="saltarBtn" class="boton-general boton-secundario">Saltar canción</button>
+        </div>
+
+        <div id="estadoAudio"></div>
+      </div>
+    </main>
+  </section>
+
+  <!-- PÁGINA 2 -->
+  <section id="pagina2" class="pantalla">
+    <video class="fondo-video" src="./video2.MOV" autoplay muted loop playsinline></video>
+    <div class="capa-oscura-suave"></div>
+
+    <button class="boton-regresar" onclick="irAPagina(1)">Regresar</button>
+
+    <main class="contenido" id="textoThrice"></main>
+  </section>
+
+  <!-- PÁGINA 3 -->
+  <section id="pagina3" class="pantalla">
+    <video class="fondo-video" src="./video1.MOV" autoplay muted loop playsinline></video>
+    <div class="capa-oscura"></div>
+
+    <button class="boton-regresar" onclick="irAPagina(2)">Regresar</button>
+
+    <aside class="menu-lateral">
+      <div class="menu-lateral-titulo">Menú</div>
+      <button class="boton-menu-lateral" onclick="abrirManifiesto()">
+        Otra sugerencia:<br>Máquina (Manifiesto)
+      </button>
+    </aside>
+
+    <main class="contenido contenido-maquina">
+      <p class="aviso-cancion">
+        Espera a que acabe la canción; te redirigirá a otro sitio.
+      </p>
+
+      <p>Cuando valoro todo lo que es bueno - La Máquina Persona</p>
+
+      <p>
+        Si a la vida cuando sigue, más le pides que se acabe
+        Apaga todo y sal de casa sin las llaves
+        Mira dos veces cuando corras por la calle
+        No vaya a ser que te nos pierdas otra vez
+        Cuando la vida no te salga como pienses
+        Morir empieza en tu cabeza a florecer
+        Recuerda que si todo acaba, algo comienza
+      </p>
+
+      <p>
+        Cuando escucho la canción, recuerdo mis años de cuando era niño
+        Y cuánto deseaba algunas cosas
+        Cuánto quería ser una persona diferente y dedicarme a algo en especial
+        Hoy no soy lo que ese niño quería ser
+        Sin embargo, soy una persona que está completa
+        Mi camino se fue haciendo de momentos
+        Y nunca pude seguir el plan
+        Hoy soy feliz
+        Y es ahí donde me detengo, volteo
+        Y valoro todo lo que es bueno
+      </p>
+
+      <div class="boton-final">
+        <div class="botones-linea">
+          <button class="boton-general" onclick="reproducirBueno()">Reproducir nuevamente</button>
+          <button class="boton-general" onclick="irAPagina(5)">Saltar canción / seguir</button>
+        </div>
+      </div>
+
+      <div id="estadoAudio3"></div>
+    </main>
+
+    <video id="audioBueno" class="audio-oculto" preload="auto" playsinline>
+      <source src="./Cuando valoro Todo lo que es Bueno_.mp4" type="video/mp4">
+    </video>
+  </section>
+
+  <!-- PÁGINA 4 -->
+  <section id="pagina4" class="pantalla">
+    <video id="videoManifiesto" class="fondo-video-sonoro" preload="auto" playsinline>
+      <source src="./09_ Máquina Manifiesto - Méne - La Máquina Persona Visualizer.mp4" type="video/mp4">
+    </video>
+
+    <div class="capa-oscura"></div>
+
+    <button class="boton-regresar" onclick="irAPagina(3)">Regresar</button>
+
+    <main class="contenido">
+      <p>Máquina (Manifiesto) - La Máquina Persona</p>
+
+      <p>
+        Quiero un par de oídos que me escuchen
+        Para contarles que no estoy bien
+        Quiero creer en mis mentiras como todo el mundo hace
+        Quiero la esperanza de quien cree que todo pasa
+        Y el amor de quien abraza, porque sabe que es perder
+        Quiero dejar de ser quien soy
+        Quiero que la vida me golpee tan fuerte hasta que olvide qué día es hoy
+        Tal vez así deje de ser tan malo conmigo
+        Y agradezca estar vivo aunque, no sé
+        Yo quiero una casa como tu cuerpo
+        Con el caos sobre el pecho
+        Con tu risa como alarma
+        Y con los pájaros adentro
+        Quiero cantar porque soy libre y no porque tengo que ser yo
+        Porque dicen que estoy hecho para esto
+        Como una máquina antes que persona
+        Quiero cantar porque soy libre
+        Quiero cantar porque soy libre (jaja)
+      </p>
+
+      <p>
+        Quiero gritar a cuatro vientos que te quiero también
+        Quiero darte los abrazos que yo necesité
+        Cuando nadie está en casa y lloras solo en tu cama
+        Quiero que sepas que te amo y que te quiero ver bien
+        Yo veo la luz en ti que nadie ve
+        Porque te quiero como nadie hace
+        Y pase lo que pase, ahí estaré contigo hasta que no haya nadie
+        Porque nadie te entiende como te sé entender
+        Nadie te quiere como te sé querer
+        Cuando sepas que tú no eres tan malo y que no suena tan raro lo que sueñas tener
+      </p>
+
+      <p>
+        Que no eres una máquina persona
+        Una máquina persona
+        Una máquina persona
+        Y que te amo también
+        Que no eres una máquina persona
+        Una máquina persona
+        Una máquina persona
+        Y que te quiero también
+      </p>
+
+      <div class="boton-final">
+        <div class="botones-linea">
+          <button class="boton-general" onclick="reproducirManifiesto()">Reproducir nuevamente</button>
+          <button class="boton-general" onclick="irAPagina(3)">Saltar canción / regresar</button>
+        </div>
+        <div id="estadoManifiesto"></div>
+      </div>
+    </main>
+  </section>
+
+  <!-- PÁGINA 5 -->
+  <section id="pagina5" class="pantalla">
+    <video class="fondo-video" src="./video3.MOV" autoplay muted loop playsinline></video>
+    <div class="capa-oscura"></div>
+
+    <button class="boton-regresar" onclick="irAPagina(3)">Regresar</button>
+
+    <main class="contenido" id="textoMusica"></main>
+  </section>
+
+  <!-- PÁGINA 6 -->
+  <section id="pagina6" class="pantalla">
+    <video id="videoEd" class="fondo-video-sonoro" preload="auto" playsinline>
+      <source src="./Ed Maverick - arcoíris Lyric Video.mp4" type="video/mp4">
+    </video>
+
+    <div class="capa-oscura-suave"></div>
+
+    <button class="boton-regresar" onclick="irAPagina(5)">Regresar</button>
+
+    <main class="contenido-ed">
+      <p>
+        Espera a que acabe el video; después te llevará a la última página.
+      </p>
+
+      <div class="botones-linea">
+        <button class="boton-general" onclick="reproducirEd()">Reproducir nuevamente</button>
+        <button class="boton-general" onclick="irAPagina(7)">Saltar video</button>
+      </div>
+
+      <div id="estadoEd"></div>
+    </main>
+  </section>
+
+  <!-- PÁGINA 7 -->
+  <section id="pagina7" class="pantalla">
+    <video class="fondo-video" src="./video4.MOV" autoplay muted loop playsinline></video>
+    <div class="capa-oscura"></div>
+
+    <img class="gif-decoracion flor1" src="./flor1.gif" alt="">
+    <img class="gif-decoracion flor2" src="./flor2.gif" alt="">
+    <img class="gif-decoracion flor3" src="./flor3.gif" alt="">
+    <img class="gif-decoracion gato1" src="./gato1.gif" alt="">
+    <img class="gif-decoracion gato2" src="./gato2.gif" alt="">
+    <img class="gif-decoracion gato3" src="./gato3.gif" alt="">
+    <img class="gif-decoracion gato4" src="./gato4.gif" alt="">
+    <img class="gif-decoracion gato5" src="./gato5.gif" alt="">
+
+    <button class="boton-regresar" onclick="volverAEd()">Regresar</button>
+
+    <main class="contenido-final">
+      <div class="texto-final">
+        <p>
+          Aquí se acaba esta experiencia. Espero que la hayas disfrutado tanto como yo disfruté hacerla.
+        </p>
+
+        <p>
+          Otra vez, gracias por este año tan magnífico. Te amo y, sobre todo, te admiro y te reconozco como persona.
+        </p>
+      </div>
+    </main>
+  </section>
+
+  <script>
+    const textos = {
+      thrice: [
+        `Thrice Upon Our Time`,
+
+        `Como sabes, soy una gran fanática de Evangelion y, cada que tengo oportunidad de hablar del tema, lo hago. Es algo que simplemente está en mí. Pero bueno, ¿qué tiene que ver esto con lo que quiero decirte? Pues no sé si recuerdas que alguna vez te dije que a mí me gustaría, algún día, llegar a esa estabilidad que logró Shinji en la última película, Evangelion: 3.0+1.0 Thrice Upon a Time. En una de las últimas escenas vemos a Shinji en una estación de tren. En eso aparece Mari, platican un poco y después se van corriendo tomados de la mano. Podemos ver a un Shinji adulto, con una madurez que se nota con solo mirarlo. Después de tantos años, vemos a Shinji enfrentar sus miedos y convertirse en quien soñó ser. Existen mil y una interpretaciones sobre lo que significa la serie y cada película, sobre si es una continuación, si son mundos alternos o separados, o si todo está conectado. Pero aquí yo quiero platicarte la mía.`,
+
+        `No recuerdo la primera vez que vi Evangelion. Lo más probable es que haya sido en secundaria, y me obsesioné mucho, a tal punto que comencé a decir que yo era él. Me identificaba tanto con su sentir que, por fin, sentía que no era la única persona que cargaba con ese vacío. Claramente, a mí no me hicieron pilotear un Eva a los 14 años, pero mientras más me adentraba en su mundo, más lo comprendía. ¿Por qué siento tanto vacío y soledad? ¿Tengo un lugar en este mundo? Tenía miedos, culpa y remordimientos; deseaba pertenecer, deseaba amor y lo buscaba en cualquier parte. En todo el camino vemos a Shinji deseando entenderse, deseando tener alguna esperanza, pero sus pensamientos lo hacían hundirse y cuestionarse todo lo que hacía, hasta llegar a un enorme vacío y sumergirse en su tristeza. Conforme fui creciendo, salieron las tetralogías de Rebuild of Evangelion, y fui viendo cómo Shinji cambiaba y empezaba a tomar control de sus emociones. Tengo muy presente una escena donde Kaworu le dice a Shinji que está actuando de una manera diferente, que si no va a llorar, y en eso Shinji le responde: “No, hacer eso solo me consuela a mí mismo. No ayuda a nadie, ni salva a nadie. Ya no lloraré más”.`,
+
+        `Para no hacer esto más largo de lo que ya es, en ese momento pensé: ¿qué necesito yo para crecer como él? Se supone que él lloraba y se lamentaba como yo, entonces, ¿por qué él sí puede mejorar y yo no? Claro que esto suena un poco absurdo, porque es un dibujo animado, pero yo quería ser mejor como él. Entendí que, como Shinji, tengo personas que se preocupan por mí, y que de igual manera hay otras que se cansan de apoyarme. Pero también entendí que mi historia no iba a terminar conmigo rindiéndome. Entré a la universidad queriendo cambiar, queriendo ser una persona nueva y encontrar mi camino. Claro que eso no se puede hacer en un día, ni siquiera en un año. Es un trabajo constante, que necesita dedicación y esas ganas reales de hacerlo. Con eso, poco a poco, podía cumplir lo que tanto anhelaba: amor y comprensión.`,
+
+        `Después de todo, veo hacia atrás y ya se ha cumplido un año. Veo a mi yo de primer semestre y no la reconozco. Me veo hoy en un espejo y no puedo creer lo que he logrado, no puedo creer lo feliz que me siento, lo mucho que he madurado y cómo he empezado a conocerme y a caerme bien. Pero antes de tirarme flores a mí, quiero hablar primero de ti. Creo que sin tu apoyo, tu amor y tu comprensión, definitivamente no estaría en el lugar en el que estoy. Sin duda, eres una persona que ha trascendido en mi existencia y que tengo muy presente cada día que me levanto. Pensemos: Shinji, a lo largo de toda la historia, tiene varias relaciones, ya sean buenas o malas, pero todas lo hacen cambiar y reflexionar sobre quién es. Dejando de lado las cosas “extrañas” de la serie, esas personas lo hicieron quien es. Lo ayudaron en sus momentos más difíciles, haciéndolos más llevaderos o, incluso, más complicados. Todas las personas dejan algo en ti, todos impactan en tu vida, y al final tú decides con qué te quedas de cada persona. Contigo he tenido muchísimas experiencias en tan solo un año, o incluso desde antes de que fuéramos novios. Algunas fueron malas y otras han sido extraordinarias, y yo he decidido con cuáles quedarme. Decido quedarme con las experiencias malas para saber qué hacer y qué no. Decido quedarme con las buenas para guardarlas en mi corazón y tener presente por qué decido amarte cada día.`,
+
+        `Gracias por ayudarme a ser mejor persona. Gracias por alentarme, por tus consejos, por tus anécdotas, por decirme lo que necesitaba escuchar en esos momentos tan vulnerables. Gracias por no rendirte y por no dejarme. Gracias por dejarme soñarte. Gracias por dejarme amarte.`,
+
+        `Estoy dispuesta a dar lo mismo, y hasta el doble, de todo lo que tú me has dado. Agradezco profundamente todo lo que has hecho por mí para mantener nuestra relación lo más increíble posible. Gracias por llegar y hacer que ese sueño que veía tan lejano se haya vuelto una cosa más en mi lista de cosas que tanto deseaba.`,
+
+        `Gracias por este año tan hermoso.`
+      ],
+
+      musica: [
+        `Hay muy pocas cosas en la vida que realmente me apasionan o me interesan. Como sabes, una de ellas es la música. No recuerdo cuándo ni qué sucedió para que la música se volviera un refugio para mí, porque estoy segura de que, cuando era pequeña, muy probablemente mis canciones favoritas eran los raps de Minecraft, así que no sé cómo se fueron desarrollando mis gustos jsjsj.`,
+
+        `Parte de conocer a una persona, para mí, es interesarme por sus gustos y, obviamente, sobre todo saber qué escucha. Me parece muy importante conocer qué significa la música para algunas personas, y tú no fuiste la excepción. Lo que más me sorprendió fue que no conocía la música que tú escuchabas. Creo que en mi vida había escuchado alguna canción de Gustavo Cerati en su carrera como solista, y puedo decir que me abriste un nuevo mundo cuando empecé a escuchar lo que a ti te gustaba. Creo que la playlist que hicimos ese día, y que hasta la fecha no tiene nombre, fue el comienzo de algo muy hermoso y duradero.`,
+
+        `No sé si a lo largo de mis 19 años había estado buscando a alguien. No sé si en mi interior quería a alguien que me comprendiera porque yo ni siquiera podía entenderme. “¿Por qué no me comprendes?” es una canción de Kevin Kaarl que salió en su álbum del 2022, hace ya cuatro años. Revisando fechas, la verdad es que no puedo creer que haya salido hace tanto tiempo. Pero bueno, nunca entendí por qué esta canción era mi favorita hasta que un día tú me lo preguntaste: ¿por qué era tan importante para mí?`,
+
+        `Yo interpreto esta canción como una búsqueda de identidad, algo que a los 15 o 16 años no logras comprender todavía; ni siquiera a mis 19 puedo decir que lo entiendo completamente. Pero siento que habla desde el miedo y la soledad, desde esa sensación de que, aunque haya gente que se interese en ti, para ti no es suficiente. Es como si esas personas vieran cambios en ti que ni tú puedes asimilar. Te desconectas de ti misma y necesitas amor y comprensión de personas que no logran siquiera mirarte a los ojos. O bueno, al menos eso es lo que yo creo.`,
+
+        `Cuando empezamos a conocernos, para nada sabía qué esperar de ti. Pensé que tal vez solo podría desarrollarse una amistad, ya fuera duradera o pasajera; no estaba segura. Conforme pasaron las semanas y los meses, no entendía qué cruzaba por tu cabeza cuando pensabas en mí. Soy un poco aferrada a la idea de imaginar lo que los demás piensan de mí. No quiero controlar el pensamiento de nadie, pero soy insegura y, de alguna manera, siempre busco agradarle a los demás. Y yo quería agradarte.`,
+
+        `Pareciera que me estoy lamentando por mis acciones pasadas o por quien era antes, pero no. Solo quiero ponerme en una posición vulnerable para que conozcas más de mí. Durante mucha parte de mi vida, mi cabeza ha sido así: pensando, suponiendo, imaginando, haciendo sin control. Pero aquí es donde entras tú.`,
+
+        `Sigo sin saber quién soy al cien por ciento. Sigo sin saber qué camino tomar en mi futuro, o incluso el día de mañana. No tengo nada completamente planeado; solo intento vivir día con día. Entonces, un día llegaste tú y algo cambió. ¿Qué cambió exactamente? No estoy segura. Pero lograste entrar a mi corazón y quedarte.`,
+
+        `Me enseñaste que puedo cambiar de opinión si así lo quiero. Me enseñaste a encontrarme y a conectar conmigo misma. Me enseñaste canciones que muy probablemente nunca hubiera conocido si no hubiera sido por ti. Me enseñaste a no depender de la opinión externa y a poner límites con personas que no quiero involucrar en mi vida. Me enseñaste a querer volver a tener interés por las personas y, sobre todo, me enseñaste a amar.`,
+
+        `Y no me refiero a amar superficialmente, ni a ese amor que solo se demuestra cuando estamos felices. Me enseñaste a amar también en los momentos más difíciles y bajos. Me enseñaste que mi amor puede encontrar una forma de ser un curita para la otra persona. Me enseñaste con la manera en que tú amas, y eso es lo más importante para mí. Me enseñaste que el amor no solo se demuestra físicamente; se demuestra día con día, con palabras, acciones, aventuras diarias y aprendizajes nuevos. Me enseñaste que el amor sí puede curar ese vacío que tenía. Me enseñaste a mirar a los ojos, verte y poder decirte cuánto te amo. No tengo ninguna duda de que tú eres el amor de mi vida. Me entrego a ti.`,
+
+        `Gracias por amarme honestamente. Gracias por vulnerarte conmigo. Gracias por ser tú mismo.`,
+
+        `Aquí ya va mi momento de agradecimientos, jsjsjs. Creo que mereces mucho reconocimiento y que te diga gracias por muchas cosas, así que puede que me extienda un poco más de lo que ya está siendo esto.`,
+
+        `Siento que ambos nos conocimos en un momento en el que ni siquiera sabíamos muchas cosas de nosotros mismos. Estábamos descubriéndonos, intentando cambiar o tal vez ni siquiera nos dábamos cuenta de cómo éramos; simplemente existíamos. Estoy muy segura, y creo que es obvio, de que nos hemos convertido en personas diferentes gracias a nuestra compañía. En lo absoluto lo veo como algo negativo; más bien lo veo como algo que nunca pensé experimentar. No sabía lo que el amor podía hacer, ni esas ganas tan grandes de estar con una persona. Aprecio todo ese amor que me das y que hemos sido capaces de compartir, porque sin ese amor no estaríamos donde estamos ahora.`,
+
+        `Primero quiero agradecerte por estar dispuesto a cambiar. Y no me refiero a cambiar tu personalidad o cambiar quién eres, sino a dejarme ver quién eras por dentro. Me dejaste ver tus inseguridades, tus miedos, tus traumas y todo eso que atormentaba tu mente. Me dejaste platicar con todos esos temores, y así pude entenderte más y amarte más.`,
+
+        `Sé que para nada todo este camino ha sido fácil, pero gracias por abrirte conmigo y confiar en mí. No sabes lo mucho que te agradezco que hayas dado de tu parte, que pudieras retomar terapia y buscar ayuda externa, como la del psiquiatra. Gracias por dejarme hacerte entender que no estás solo y que tienes mucha gente que quiere estar contigo y disfrutar de tu compañía. Gracias por enseñarme también todo lo bueno que tienes, todos esos pensamientos que cruzan por tu mente. Gracias por compartirme tus gustos, tus secretos y tus deseos.`,
+
+        `Todo eso y más te agradezco y te reconozco, porque no es sencillo cambiar solo porque una persona te lo diga. Es cambiar porque tú lo quieres hacer, por tu bienestar y por los demás.`,
+
+        `Gracias por dejarme crecer a tu lado.`
+      ]
+    };
+
+    function ponerParrafos(id, lista, botonHTML = "") {
+      const contenedor = document.getElementById(id);
+
+      lista.forEach(texto => {
+        const p = document.createElement("p");
+        p.textContent = texto;
+        contenedor.appendChild(p);
+      });
+
+      if (botonHTML) {
+        contenedor.insertAdjacentHTML("beforeend", botonHTML);
+      }
+    }
+
+    ponerParrafos(
+      "textoThrice",
+      textos.thrice,
+      `
+      <div class="boton-final">
+        <button id="seguirBtn" class="boton-general">Dale clic aquí para seguir</button>
+      </div>
+      `
+    );
+
+    ponerParrafos(
+      "textoMusica",
+      textos.musica,
+      `
+      <div class="botones-placeholder">
+        <button class="boton-general" onclick="irAPagina(3)">Retroceder</button>
+        <button class="boton-general" onclick="abrirEd()">Seguir</button>
+      </div>
+
+      <div id="estadoPagina5"></div>
+      `
+    );
+
+    const pagina1 = document.getElementById("pagina1");
+    const pagina2 = document.getElementById("pagina2");
+    const pagina3 = document.getElementById("pagina3");
+    const pagina4 = document.getElementById("pagina4");
+    const pagina5 = document.getElementById("pagina5");
+    const pagina6 = document.getElementById("pagina6");
+    const pagina7 = document.getElementById("pagina7");
+
+    const empezarBtn = document.getElementById("empezarBtn");
+    const repetirMudanzasBtn = document.getElementById("repetirMudanzasBtn");
+    const saltarBtn = document.getElementById("saltarBtn");
+    const seguirBtn = document.getElementById("seguirBtn");
+
+    const estadoAudio = document.getElementById("estadoAudio");
+    const estadoAudio3 = document.getElementById("estadoAudio3");
+    const estadoEd = document.getElementById("estadoEd");
+    const estadoManifiesto = document.getElementById("estadoManifiesto");
+
+    const audioMudanzas = document.getElementById("audioMudanzas");
+    const audioBueno = document.getElementById("audioBueno");
+    const videoManifiesto = document.getElementById("videoManifiesto");
+    const videoEd = document.getElementById("videoEd");
+
+    function pausarTodo() {
+      audioMudanzas.pause();
+      audioBueno.pause();
+      videoManifiesto.pause();
+      videoEd.pause();
+    }
+
+    function ocultarPaginas() {
+      pagina1.classList.remove("activa");
+      pagina2.classList.remove("activa");
+      pagina3.classList.remove("activa");
+      pagina4.classList.remove("activa");
+      pagina5.classList.remove("activa");
+      pagina6.classList.remove("activa");
+      pagina7.classList.remove("activa");
+    }
+
+    function irAPagina(numero) {
+      ocultarPaginas();
+      pausarTodo();
+
+      if (numero === 1) pagina1.classList.add("activa");
+      if (numero === 2) pagina2.classList.add("activa");
+      if (numero === 3) pagina3.classList.add("activa");
+      if (numero === 4) pagina4.classList.add("activa");
+      if (numero === 5) pagina5.classList.add("activa");
+      if (numero === 6) pagina6.classList.add("activa");
+      if (numero === 7) pagina7.classList.add("activa");
+    }
+
+    async function reproducirMudanzas() {
+      try {
+        audioMudanzas.currentTime = 0;
+        await audioMudanzas.play();
+
+        empezarBtn.disabled = true;
+        empezarBtn.textContent = "Reproduciendo...";
+        estadoAudio.textContent = "";
+      } catch (error) {
+        estadoAudio.textContent = "No se pudo reproducir el audio. Revisa que el video esté en la misma carpeta y que el nombre sea exactamente igual.";
+        empezarBtn.disabled = false;
+        empezarBtn.textContent = "Dale clic para empezar";
+      }
+    }
+
+    empezarBtn.addEventListener("click", reproducirMudanzas);
+    repetirMudanzasBtn.addEventListener("click", reproducirMudanzas);
+
+    saltarBtn.addEventListener("click", () => {
+      audioMudanzas.pause();
+      audioMudanzas.currentTime = 0;
+      irAPagina(2);
+    });
+
+    audioMudanzas.addEventListener("ended", () => {
+      irAPagina(2);
+    });
+
+    async function reproducirBueno() {
+      irAPagina(3);
+
+      try {
+        audioBueno.currentTime = 0;
+        await audioBueno.play();
+        estadoAudio3.textContent = "";
+      } catch (error) {
+        estadoAudio3.textContent = "No se pudo reproducir la canción. Revisa que el archivo esté en la misma carpeta y que el nombre sea exactamente igual.";
+      }
+    }
+
+    seguirBtn.addEventListener("click", reproducirBueno);
+
+    audioBueno.addEventListener("ended", () => {
+      irAPagina(5);
+    });
+
+    async function abrirManifiesto() {
+      irAPagina(4);
+      await reproducirManifiesto(false);
+    }
+
+    async function reproducirManifiesto(reiniciarPagina = false) {
+      if (reiniciarPagina) {
+        irAPagina(4);
+      }
+
+      try {
+        videoManifiesto.currentTime = 0;
+        await videoManifiesto.play();
+        estadoManifiesto.textContent = "";
+      } catch (error) {
+        estadoManifiesto.textContent = "No se pudo reproducir Máquina (Manifiesto). Revisa que el archivo esté en la misma carpeta.";
+      }
+    }
+
+    videoManifiesto.addEventListener("ended", () => {
+      videoManifiesto.pause();
+    });
+
+    async function abrirEd() {
+      irAPagina(6);
+      await reproducirEd(false);
+    }
+
+    async function reproducirEd(reiniciarPagina = false) {
+      if (reiniciarPagina) {
+        irAPagina(6);
+      }
+
+      try {
+        videoEd.currentTime = 0;
+        await videoEd.play();
+        estadoEd.textContent = "";
+      } catch (error) {
+        estadoEd.textContent = "No se pudo reproducir el video. Revisa que el archivo de Ed Maverick esté en la misma carpeta y que el nombre sea exactamente igual.";
+      }
+    }
+
+    videoEd.addEventListener("ended", () => {
+      irAPagina(7);
+    });
+
+    async function volverAEd() {
+      irAPagina(6);
+      await reproducirEd(false);
+    }
+  </script>
+</body>
+</html>
